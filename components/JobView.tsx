@@ -296,15 +296,7 @@ export function JobView({ id }: { id: string }) {
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold text-rose-100">Couldn&apos;t finish this video</h2>
               <p className="mt-1 break-words text-sm text-rose-200/80">{job.error}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {job.error?.includes("Settings") && (
-                  <Link
-                    href="/settings"
-                    className="bg-brand inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-white"
-                  >
-                    Open Settings
-                  </Link>
-                )}
+              <div className="mt-4 flex gap-2">
                 <Link
                   href="/"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-ink-950"

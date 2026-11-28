@@ -13,8 +13,6 @@ export interface SavedSettings {
   metaAppId?: string;
   metaAppSecret?: string;
   metaConfigId?: string;
-  /** Browser whose YouTube login yt-dlp borrows (e.g. "chrome"), or "" for none. */
-  ytdlpBrowser?: string;
 }
 
 export const SETTINGS_FILE = path.join(dataDir, "settings.json");
@@ -38,10 +36,6 @@ export const config = {
   ffmpeg: process.env.FFMPEG_PATH || "ffmpeg",
   ffprobe: process.env.FFPROBE_PATH || "ffprobe",
   ytdlpCookies: process.env.YTDLP_COOKIES || "",
-  /** Use the YouTube login from this browser (Settings page), e.g. "chrome" or "safari". */
-  get ytdlpBrowser(): string {
-    return readSettings().ytdlpBrowser || process.env.YTDLP_COOKIES_BROWSER || "";
-  },
   ytdlpExtraArgs: (process.env.YTDLP_EXTRA_ARGS || "").split(" ").filter(Boolean),
   /** Download only the clip sections (fast) instead of the whole video. */
   sectionDownloads: process.env.FULL_DOWNLOAD !== "1",

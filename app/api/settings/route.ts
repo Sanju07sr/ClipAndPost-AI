@@ -17,7 +17,6 @@ const Body = z.object({
   metaAppId: z.string().max(40).optional(),
   metaAppSecret: z.string().max(200).optional(),
   metaConfigId: z.string().max(40).optional(),
-  ytdlpBrowser: z.enum(["", "chrome", "safari", "firefox", "edge", "brave", "opera", "vivaldi", "chromium"]).optional(),
 });
 
 export async function POST(req: Request) {

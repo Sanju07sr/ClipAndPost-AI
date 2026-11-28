@@ -38,10 +38,6 @@ export function publicSettings() {
       secretHint: config.googleClientSecret ? mask(config.googleClientSecret) : null,
       redirectUri: config.googleRedirectUri,
     },
-    downloads: {
-      browser: config.ytdlpBrowser || null,
-      cookiesFile: Boolean(config.ytdlpCookies),
-    },
     meta: {
       appId: config.metaAppId || null, // not secret
       secretHint: config.metaAppSecret ? mask(config.metaAppSecret) : null,
