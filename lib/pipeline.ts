@@ -58,7 +58,9 @@ export function queuePosition(jobId: string): number {
 function friendlyError(msg: string): string {
   if (/not installed or not on PATH/.test(msg)) return msg + ". Run `npm run doctor` to check your setup.";
   if (/Sign in to confirm|not a bot/i.test(msg))
-    return "YouTube is asking this server to sign in. Set YTDLP_COOKIES to a cookies.txt export (see README).";
+    return config.ytdlpBrowser || config.ytdlpCookies
+      ? "YouTube still wants a sign-in. Make sure you're logged in to YouTube in the browser chosen in Settings, update yt-dlp (brew upgrade yt-dlp), then try again."
+      : "YouTube wants to confirm you're not a bot. Open Settings → YouTube downloads and choose the browser you're logged in to YouTube with, then try again.";
   if (/Private video|Video unavailable|This video is unavailable/i.test(msg))
     return "This video is private or unavailable.";
   if (/age/i.test(msg) && /restrict|confirm your age/i.test(msg))

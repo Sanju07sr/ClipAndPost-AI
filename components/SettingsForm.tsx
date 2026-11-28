@@ -20,6 +20,7 @@ interface Settings {
   anthropic: { source: "website" | "env" | null; hint: string | null; model: string };
   google: { clientId: string | null; secretHint: string | null; clientIdSource: string | null; secretSource: string | null; redirectUri: string };
   meta: { appId: string | null; secretHint: string | null; configId: string | null; saved: boolean };
+  downloads: { browser: string | null; cookiesFile: boolean };
 }
 
 interface Connections {
@@ -87,6 +88,14 @@ export function SettingsForm() {
       <section>
         <SectionTitle title="AI" subtitle="Claude picks the moments, frames the speaker and writes titles." />
         <AnthropicCard s={s} onSaved={setS} />
+      </section>
+
+      <section>
+        <SectionTitle
+          title="YouTube downloads"
+          subtitle="Fixes “Sign in to confirm you're not a bot”: the downloader borrows the YouTube login from your browser."
+        />
+        <DownloadsCard s={s} onSaved={setS} />
       </section>
 
       <section>
@@ -687,6 +696,87 @@ function MetaGuide({ redirectUri }: { redirectUri: string }) {
         </ol>
       </div>
     </details>
+  );
+}
+
+const BROWSERS = [
+  { id: "", label: "Off" },
+  { id: "chrome", label: "Chrome" },
+  { id: "safari", label: "Safari" },
+  { id: "firefox", label: "Firefox" },
+  { id: "edge", label: "Edge" },
+  { id: "brave", label: "Brave" },
+];
+
+function DownloadsCard({ s, onSaved }: { s: Settings; onSaved: (s: Settings) => void }) {
+  const current = s.downloads.browser || "";
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
+
+  async function choose(id: string) {
+    setBusy(true);
+    setMsg(null);
+    try {
+      onSaved(await saveSettings({ ytdlpBrowser: id }));
+      setMsg(
+        id
+          ? { kind: "ok", text: `Saved. Downloads now use your ${BROWSERS.find((b) => b.id === id)?.label} YouTube login. Try your video again.` }
+          : { kind: "ok", text: "Turned off." },
+      );
+    } catch (err) {
+      setMsg({ kind: "error", text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card
+      icon={<PlatformBadge platform="youtube" size="lg" />}
+      title="Use my browser's YouTube login"
+      subtitle="Pick the browser where you're signed in to YouTube. Your login never leaves this computer."
+      status={<StatusPill tone={current ? "on" : "off"} label={current ? "On" : "Off"} />}
+    >
+      {s.downloads.cookiesFile ? (
+        <p className="text-sm text-ink-300">
+          A <code>YTDLP_COOKIES</code> file is set in <code>.env.local</code>, so it&apos;s used instead of a browser.
+        </p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {BROWSERS.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              disabled={busy}
+              onClick={() => choose(b.id)}
+              aria-pressed={current === b.id}
+              className={`rounded-xl px-4 py-2 text-sm font-medium ring-1 transition disabled:opacity-50 ${
+                current === b.id ? "bg-white text-ink-950 ring-white" : "bg-white/[0.04] text-ink-200 ring-white/10 hover:bg-white/[0.08]"
+              }`}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <Notice msg={msg} />
+      <details className="mt-4 text-sm text-ink-300">
+        <summary className="cursor-pointer font-medium text-ink-200 hover:text-white">Tips for Mac</summary>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-relaxed">
+          <li>Open YouTube in that browser once and make sure you&apos;re signed in.</li>
+          <li>
+            <b>Chrome, Edge, Brave:</b> the first time, macOS asks to allow access to &quot;Chrome Safe Storage&quot;. Enter your Mac password and click{" "}
+            <b>Always Allow</b>.
+          </li>
+          <li>
+            <b>Safari:</b> give Terminal access in <b>System Settings → Privacy &amp; Security → Full Disk Access</b>, then restart the site.
+          </li>
+          <li>
+            Still blocked? Update the downloader: <code>brew upgrade yt-dlp</code>.
+          </li>
+        </ul>
+      </details>
+    </Card>
   );
 }
 

@@ -10,6 +10,7 @@ export { normalizeYouTubeUrl, youTubeId } from "./url";
 function common(): string[] {
   const args = ["--no-playlist", "--newline"];
   if (config.ytdlpCookies) args.push("--cookies", config.ytdlpCookies);
+  else if (config.ytdlpBrowser) args.push("--cookies-from-browser", config.ytdlpBrowser);
   return [...args, ...config.ytdlpExtraArgs];
 }
 

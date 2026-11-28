@@ -244,7 +244,7 @@ The Settings page explains each click. While the Meta app is in *Development* mo
 |---|---|
 | "yt-dlp is not installed" | Install yt-dlp, then close and reopen the terminal. Run `npm run doctor` to check. |
 | Shorts have no captions | Your ffmpeg lacks libass. On macOS, install the full build (see [macOS](#macos)). |
-| "Sign in to confirm you're not a bot" | Export your YouTube cookies to `cookies.txt` (with a "Get cookies.txt" browser extension), set `YTDLP_COOKIES=./cookies.txt` in `.env.local`, and keep yt-dlp updated (`yt-dlp -U`). |
+| "Sign in to confirm you're not a bot" | Open **Settings → YouTube downloads** and choose the browser where you're signed in to YouTube. Also keep yt-dlp updated (`brew upgrade yt-dlp` or `yt-dlp -U`). |
 | Google says "access_denied" | Add your Google account as a **Test user** in Google Auth Platform → Audience. |
 | "YouTube Data API v3 has not been used…" | Enable the API for your project and wait a few minutes. |
 | Meta developer page says "Page Not Found" | Log in at developers.facebook.com first, in Chrome or Safari rather than the Facebook app. |
@@ -264,7 +264,8 @@ Keys are easiest to add on the **Settings** page. They're checked before saving 
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | none | YouTube publishing |
 | `META_APP_ID` / `META_APP_SECRET` / `META_CONFIG_ID` | none | Instagram and Facebook publishing |
 | `APP_URL` | `http://localhost:3000` | Base address used for sign-in redirects |
-| `YTDLP_COOKIES` | none | Path to a `cookies.txt` |
+| `YTDLP_COOKIES_BROWSER` | none | Browser to borrow the YouTube login from (also on the Settings page) |
+| `YTDLP_COOKIES` | none | Path to a `cookies.txt` (alternative to a browser) |
 | `DATA_DIR` | `./data` | Where videos, Shorts and settings are stored |
 | `MAX_CONCURRENT_JOBS` | `1` | Videos processed at the same time |
 | `FULL_DOWNLOAD` | `0` | `1` downloads whole videos instead of clip sections |
