@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleCheck, ExternalLink, Info, PartyPopper, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, CircleCheck, ExternalLink, Info, PartyPopper, TriangleAlert, X } from "lucide-react";
 
 // Lightweight app-wide notifications: on-screen toasts, plus a desktop
 // notification and a soft chime when the tab isn't visible.
@@ -68,6 +68,21 @@ export function notify(t: Omit<Toast, "id">) {
   } catch {}
 }
 
+/**
+ * Like notify(), but only once per key, even if several parts of the site
+ * notice the same event (e.g. the job page and the site-wide watcher).
+ */
+export function notifyOnce(key: string, t: Omit<Toast, "id">) {
+  try {
+    const seen = JSON.parse(sessionStorage.getItem("notified") || "[]") as string[];
+    if (seen.includes(key)) return;
+    sessionStorage.setItem("notified", JSON.stringify([...seen.slice(-200), key]));
+  } catch {
+    /* storage unavailable: just notify */
+  }
+  notify(t);
+}
+
 const ICONS: Record<Kind, typeof Info> = { success: CircleCheck, error: TriangleAlert, info: Info, celebrate: PartyPopper };
 const TONES: Record<Kind, string> = {
   success: "text-lime-300",
@@ -116,7 +131,8 @@ export function Toaster() {
                   rel="noreferrer"
                   className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-pink hover:underline"
                 >
-                  {t.link.label} <ExternalLink className="h-3.5 w-3.5" />
+                  {t.link.label}{" "}
+                  {t.link.href.startsWith("http") ? <ExternalLink className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
                 </a>
               )}
             </div>

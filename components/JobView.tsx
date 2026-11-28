@@ -27,7 +27,7 @@ import {
 import { PLATFORM_NAMES, type Job, type PlatformId, type Stage, type StageId } from "@/lib/types";
 import { ClipCard } from "./ClipCard";
 import { ProcessingVisual } from "./ProcessingVisual";
-import { notify, requestDesktopNotifications } from "./Toaster";
+import { notify, notifyOnce, requestDesktopNotifications, toast } from "./Toaster";
 import { PublishDialog } from "./PublishDialog";
 import { PublishBar, connectedPlatforms, useConnections } from "./PublishBar";
 import { fmt } from "./format";
@@ -68,6 +68,21 @@ export function JobView({ id }: { id: string }) {
     if (conn && targets === null) setTargets(connectedPlatforms(conn));
   }, [conn, targets]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Show progress in the browser tab title, so it's visible from other tabs.
+  useEffect(() => {
+    if (!job) return;
+    const base = "ClipAndPost AI";
+    const busy = job.status === "running" || job.status === "queued";
+    document.title = busy
+      ? `(${job.progress}%) Making Shorts… · ${base}`
+      : job.status === "done"
+        ? `✓ Shorts ready · ${base}`
+        : job.status === "error"
+          ? `⚠ Couldn't finish · ${base}`
+          : base;
+  }, [job]);
+  useEffect(() => () => void (document.title = "ClipAndPost AI: Clip YouTube videos into Shorts and post them everywhere"), []);
   const prevJob = useRef<Job | null>(null);
   // Results collected across polls for the current publishing batch.
   const batch = useRef<Batch>({ published: [], failed: 0 });
@@ -472,16 +487,29 @@ interface Batch {
 function announceChanges(prev: Job | null, next: Job, batch: Batch, onFinished: () => void) {
   if (!prev) return; // first load: nothing "just happened"
   const wasActive = prev.status === "running" || prev.status === "queued";
+  // Each Short as it finishes rendering (the last one is covered by "all ready").
+  if (next.status === "running") {
+    const total = next.clips.length;
+    next.clips.forEach((c, i) => {
+      const before = prev.clips.find((x) => x.id === c.id);
+      if (c.status === "done" && before && before.status !== "done") {
+        const n = next.clips.filter((x) => x.status === "done").length;
+        if (n < total) {
+          toast({ kind: "success", title: `Short ${i + 1} is ready (${n} of ${total})`, body: c.title });
+        }
+      }
+    });
+  }
   if (wasActive && next.status === "done") {
     const n = next.clips.filter((c) => c.status === "done").length;
-    notify({
+    notifyOnce(`done-${next.id}`, {
       kind: "celebrate",
       title: `${n} Short${n === 1 ? " is" : "s are"} ready!`,
       body: next.video?.title ? `From "${next.video.title}". Select them below to publish.` : "Select them below to publish.",
     });
     onFinished();
   } else if (wasActive && next.status === "error") {
-    notify({ kind: "error", title: "Couldn't finish this video", body: next.error });
+    notifyOnce(`error-${next.id}`, { kind: "error", title: "Couldn't finish this video", body: next.error });
   }
 
   const busy = (u?: { status: string }) => u?.status === "queued" || u?.status === "uploading";
