@@ -58,7 +58,7 @@ export function queuePosition(jobId: string): number {
 function friendlyError(msg: string): string {
   if (/not installed or not on PATH/.test(msg)) return msg + ". Run `npm run doctor` to check your setup.";
   if (/Sign in to confirm|not a bot/i.test(msg))
-    return "YouTube is asking this server to sign in. Set YTDLP_COOKIES to a cookies.txt export (see README).";
+    return "YouTube is temporarily blocking downloads from your internet connection. Update the downloader (run: brew upgrade yt-dlp), wait a few minutes, then try again.";
   if (/Private video|Video unavailable|This video is unavailable/i.test(msg))
     return "This video is private or unavailable.";
   if (/age/i.test(msg) && /restrict|confirm your age/i.test(msg))
