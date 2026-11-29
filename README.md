@@ -76,7 +76,19 @@ ClipAndPost AI finds the best moments in any long video and turns them into vert
 - **Trending hashtags,** taken from this week's most-viewed Shorts on the same topic.
 - **Review before posting:** edit anything, and choose public, unlisted or private on YouTube.
 - **Never posts the same Short twice** to one platform.
-- **Notifications:** pop-ups when your Shorts are ready and when each platform goes live, plus a desktop alert if you're in another tab.
+- **Published alerts:** a pop-up with a **View** link when each platform goes live, plus a summary when they're all done.
+
+### Notifications
+Start a video and get on with your day. ClipAndPost AI tells you when your Shorts are ready.
+
+- **On any page.** A **"Your Shorts are ready!"** pop-up with a **View Shorts** button appears whether you're on the home page, in Settings, or looking at another video.
+- **For every Short.** "Short 1 is ready (1 of 5)", "Short 2 is ready (2 of 5)" and so on, as each one finishes rendering.
+- **In the browser tab.** The tab title shows live progress, like **"(45%) Making Shorts…"**, then **"✓ Shorts ready"**, so you can tell from any other tab.
+- **On your desktop.** If you're in another tab or app, you get a desktop notification and a soft chime. Allow notifications the first time your browser asks.
+- **When something goes wrong.** If a video can't be finished, you get a pop-up with a **See why** button.
+- **When posts go live.** Each platform (YouTube, Instagram, Facebook) gets its own "Published" pop-up with a link to the post.
+
+![Shorts ready notification](docs/screenshots/11-notifications.jpg)
 
 ### Workflow
 - **Live progress** for each step: reading, transcript, finding moments, downloading and rendering.
@@ -249,6 +261,7 @@ The Settings page explains each click. While the Meta app is in *Development* mo
 | "YouTube Data API v3 has not been used…" | Enable the API for your project and wait a few minutes. |
 | Meta developer page says "Page Not Found" | Log in at developers.facebook.com first, in Chrome or Safari rather than the Facebook app. |
 | `git pull` refuses to update | Run `git stash && git pull`. |
+| No desktop notifications | Your browser is blocking them. In Chrome, click the icon at the left of the address bar, then **Notifications → Allow**. Pop-ups inside the site work either way. |
 
 ---
 
